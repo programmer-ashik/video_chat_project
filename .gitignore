@@ -1,0 +1,15 @@
+node_modules/
+dest/
+dist/
+coverage/
+build/
+.vscode/
+.DS_Store
+.env
+*.log
+*.tmp
+*.bak
+*.swp
+*.pid
+*.swo
+*.orig
