@@ -16,7 +16,8 @@ app.use(
   serve({
     client: inngest,
     functions,
-    signingKey: ENV.INGEST_SIGNING_KEY,
+    signingKey: ENV.INNGEST_SIGNING_KEY || "", // ✅ FIXED: add signingKey
+    eventKey: ENV.INNGEST_EVENT_KEY || "", // ✅ FIXED: add event
   })
 );
 // Root route

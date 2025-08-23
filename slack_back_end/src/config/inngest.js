@@ -5,11 +5,11 @@ import { ENV } from "./env.js"; // ✅ import your ENV loader
 
 // Create a client to send and receive events
 export const inngest = new Inngest({
-  id: "slack-app", // can have hyphens
-  eventKey: ENV.INGEST_EVENT_KEY, // ✅ add this
-  signingKey: ENV.INGEST_SIGNING_KEY, // ✅ add this
+  id: "slack-app",
+  eventKey: ENV.INNGEST_EVENT_KEY || "",
+  signingKey: ENV.INNGEST_SIGNING_KEY || "",
 });
-console.log(ENV.INGEST_SIGNING_KEY, "injest.js");
+console.log(ENV.INNGEST_SIGNING_KEY, "injest.js");
 // Sync User Function
 const syncUser = inngest.createFunction(
   {
