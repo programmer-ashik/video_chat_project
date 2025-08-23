@@ -2,19 +2,23 @@ import express from "express";
 import { ENV } from "./config/env.js";
 import { connectDB } from "./config/db.js";
 import { clerkMiddleware } from "@clerk/express";
-import { serve } from "inngest/astro";
+import { serve } from "inngest/express"; // ✅ FIXED: express adapter
 import { inngest, functions } from "./config/inngest.js";
+
 const app = express();
 
-app.use(clerkMiddleware()); //request object will have a "auth" property
-// all router
-app.use("/api/inngest", serve({ client: inngest, functions })); //inngest routes
+app.use(clerkMiddleware()); // request.auth will be available
+
+// Inngest route
+app.use("/api/inngest", serve({ client: inngest, functions }));
+
+// Root route
 app.get("/", (req, res) => {
   res.send("Welcome to Slack Backend");
 });
-// mongodb
-console.log(`connect mogodb at ${ENV.MONGODB_URI}`);
-// app listineg
+
+// MongoDB connect log
+console.log(`connect mongodb at ${ENV.MONGODB_URI}`);
 
 const startServer = async () => {
   try {
@@ -27,5 +31,6 @@ const startServer = async () => {
     process.exit(1);
   }
 };
+
 startServer();
 export default app;
