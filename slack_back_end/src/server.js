@@ -16,8 +16,8 @@ app.use(
   serve({
     client: inngest,
     functions,
-    // signingKey: ENV.INNGEST_SIGNING_KEY || "", // required in cloud mode
-    // eventKey: ENV.INNGEST_EVENT_KEY || "", // required in cloud mode
+    signingKey: ENV.INNGEST_SIGNING_KEY.trim(),
+    eventKey: ENV.INNGEST_EVENT_KEY.trim(),
   })
 );
 
