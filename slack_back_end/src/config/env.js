@@ -1,4 +1,5 @@
 import "dotenv/config";
+
 export const ENV = {
   PORT: process.env.PORT || 5001,
   MONGODB_URI: process.env.MONGODB_URI,
@@ -8,6 +9,8 @@ export const ENV = {
   STREAM_API_KEY: process.env.STREAM_API_KEY,
   STREAM_API_SECRET: process.env.STREAM_API_SECRET,
   SENTRY_DSN: process.env.SENTRY_DSN,
-  INGEST_ENENT_KEY: process.env.INGEST_ENENT_KEY,
-  INGEST_SIGNIN_KEY: process.env.INGEST_SIGNIN_KEY,
+  INGEST_EVENT_KEY: process.env.INGEST_EVENT_KEY,
+  INGEST_SIGNING_KEY: process.env.INGEST_SIGNING_KEY, // ✅ corrected
 };
+console.log("Signing key from ENV:", process.env.INGEST_SIGNING_KEY);
+console.log("Event key from ENV:", process.env.INGEST_EVENT_KEY); // ✅ corrected
