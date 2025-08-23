@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inngest with Express.js</title>
+    <script src="https://cdn.jsdelivr.net/npm/@inngest/browser@latest"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        color: #333;
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+      }
+      header {
+        background: #2c3e50;
+        color: white;
+        padding: 20px;
+        text-align: center;
+      }
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+      .subtitle {
+        font-size: 1.2rem;
+        opacity: 0.8;
+      }
+      .content {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 20px;
+      }
+      .code-section,
+      .dashboard {
+        flex: 1;
+        min-width: 300px;
+        padding: 20px;
+      }
+      .dashboard {
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-left: 20px;
+      }
+      h2 {
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #3498db;
+        color: #2c3e50;
+      }
+      pre {
+        background: #2d2d2d;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+      .code-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .btn {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background 0.3s;
+      }
+      .btn:hover {
+        background: #2980b9;
+      }
+      .function-list {
+        list-style: none;
+        margin-top: 15px;
+      }
+      .function-item {
+        background: white;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      .function-name {
+        font-weight: bold;
+        color: #2c3e50;
+      }
+      .event-list {
+        margin-top: 15px;
+      }
+      .event-item {
+        background: white;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .event-name {
+        font-weight: bold;
+      }
+      .event-time {
+        font-size: 0.8rem;
+        color: #7f8c8d;
+      }
+      .status {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        margin-left: 10px;
+      }
+      .status-success {
+        background: #d4edda;
+        color: #155724;
+      }
+      .status-pending {
+        background: #fff3cd;
+        color: #856404;
+      }
+      .status-error {
+        background: #f8d7da;
+        color: #721c24;
+      }
+      .instructions {
+        background: #e3f2fd;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+      }
+      .instructions h3 {
+        margin-bottom: 10px;
+        color: #1565c0;
+      }
+      .instructions ol {
+        margin-left: 20px;
+        line-height: 1.6;
+      }
+      .instructions li {
+        margin-bottom: 10px;
+      }
+      .highlight {
+        background: #fff8e1;
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-family: monospace;
+      }
+      footer {
+        text-align: center;
+        padding: 20px;
+        color: white;
+        background: #2c3e50;
+        margin-top: 20px;
+        border-radius: 0 0 8px 8px;
+      }
+      @media (max-width: 768px) {
+        .content {
+          flex-direction: column;
+        }
+        .dashboard {
+          margin-left: 0;
+          margin-top: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Inngest with Express.js</h1>
+        <p class="subtitle">Serverless event-driven architecture made easy</p>
+      </header>
+
+      <div class="content">
+        <div class="code-section">
+          <h2>Express Server Setup</h2>
+          <div class="code-header">
+            <span>Code Example</span>
+            <button class="btn" onclick="copyCode()">Copy Code</button>
+          </div>
+          <pre id="code"><code>import express from "express";
+import { ENV } from "./config/env.js";
+import { connectDB } from "./config/db.js";
+import { clerkMiddleware } from "@clerk/express";
+import { serve } from "inngest/express";
+import { inngest, functions } from "./config/inngest.js";
+
+const app = express();
+
+// Middleware
+app.use(express.json());
+app.use(clerkMiddleware()); // request.auth will be available
+
+// Inngest route - v3 correct usage
+app.use(
+  "/api/inngest",
+  serve({
+    client: inngest,
+    functions,
+    signingKey: ENV.INNGEST_SIGNING_KEY.trim(),
+    eventKey: ENV.INNGEST_EVENT_KEY.trim(),
+  })
+);
+
+// Root route
+app.get("/", (req, res) => {
+  res.send("Welcome to Slack Backend");
+});
+
+// Start server & connect to MongoDB
+const startServer = async () => {
+  try {
+    await connectDB();
+    console.log(`Connected to MongoDB at ${ENV.MONGODB_URI}`);
+    app.listen(ENV.PORT, () => {
+      console.log(`Server running on port ${ENV.PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to connect to the database", error);
+    process.exit(1);
+  }
+};
+
+startServer();
+
+export default app;</code></pre>
+
+          <div class="instructions">
+            <h3>Implementation Guide</h3>
+            <ol>
+              <li>
+                Install required dependencies:
+                <span class="highlight"
+                  >npm install express inngest @clerk/express</span
+                >
+              </li>
+              <li>
+                Set up your environment variables in a
+                <span class="highlight">.env</span> file
+              </li>
+              <li>
+                Create the <span class="highlight">./config</span> files for
+                env, db, and inngest
+              </li>
+              <li>
+                Define your Inngest functions in
+                <span class="highlight">./config/inngest.js</span>
+              </li>
+              <li>
+                Run your server with
+                <span class="highlight">node --env-file=.env server.js</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="dashboard">
+          <h2>Inngest Dashboard</h2>
+          <p>Monitor your functions and events in real-time</p>
+
+          <h3>Active Functions</h3>
+          <ul class="function-list">
+            <li class="function-item">
+              <div class="function-name">user-notification</div>
+              <div>Sends notifications to users</div>
+              <span class="status status-success">Running</span>
+            </li>
+            <li class="function-item">
+              <div class="function-name">message-processor</div>
+              <div>Processes incoming messages</div>
+              <span class="status status-success">Running</span>
+            </li>
+            <li class="function-item">
+              <div class="function-name">video-call-handler</div>
+              <div>Manages video call events</div>
+              <span class="status status-pending">Idle</span>
+            </li>
+          </ul>
+
+          <h3>Recent Events</h3>
+          <div class="event-list">
+            <div class="event-item">
+              <div>
+                <span class="event-name">user.registered</span>
+                <div class="event-time">2 minutes ago</div>
+              </div>
+              <span class="status status-success">Processed</span>
+            </div>
+            <div class="event-item">
+              <div>
+                <span class="event-name">message.sent</span>
+                <div class="event-time">5 minutes ago</div>
+              </div>
+              <span class="status status-success">Processed</span>
+            </div>
+            <div class="event-item">
+              <div>
+                <span class="event-name">call.started</span>
+                <div class="event-time">10 minutes ago</div>
+              </div>
+              <span class="status status-pending">Processing</span>
+            </div>
+            <div class="event-item">
+              <div>
+                <span class="event-name">notification.sent</span>
+                <div class="event-time">15 minutes ago</div>
+              </div>
+              <span class="status status-error">Failed</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px">
+            <button class="btn" onclick="simulateEvent()">
+              Simulate New Event
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <p>
+          Inngest Express.js Integration Example | Serverless Workflows Made
+          Simple
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      function copyCode() {
+        const codeElement = document.getElementById("code");
+        const textArea = document.createElement("textarea");
+        textArea.value = codeElement.textContent;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textArea);
+
+        alert("Code copied to clipboard!");
+      }
+
+      function simulateEvent() {
+        const eventList = document.querySelector(".event-list");
+        const newEvent = document.createElement("div");
+        newEvent.className = "event-item";
+        newEvent.innerHTML = `
+                <div>
+                    <span class="event-name">${getRandomEvent()}</span>
+                    <div class="event-time">Just now</div>
+                </div>
+                <span class="status status-pending">Processing</span>
+            `;
+        eventList.prepend(newEvent);
+
+        // Simulate status change after 2 seconds
+        setTimeout(() => {
+          const status = newEvent.querySelector(".status");
+          status.className = "status status-success";
+          status.textContent = "Processed";
+        }, 2000);
+      }
+
+      function getRandomEvent() {
+        const events = [
+          "user.registered",
+          "message.sent",
+          "call.started",
+          "notification.sent",
+          "user.updated",
+          "call.ended",
+          "message.received",
+        ];
+        return events[Math.floor(Math.random() * events.length)];
+      }
+    </script>
+  </body>
+</html>

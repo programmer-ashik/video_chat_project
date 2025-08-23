@@ -17,7 +17,6 @@ app.use(
     client: inngest,
     functions,
     signingKey: ENV.INNGEST_SIGNING_KEY.trim(),
-    eventKey: ENV.INNGEST_EVENT_KEY.trim(),
   })
 );
 
