@@ -2,40 +2,31 @@ import express from "express";
 import { ENV } from "./config/env.js";
 import { connectDB } from "./config/db.js";
 import { clerkMiddleware } from "@clerk/express";
+import { functions, inngest } from "./config/inngest.js";
 import { serve } from "inngest/express";
-import { inngest, functions } from "./config/inngest.js";
 
 const app = express();
 
-// Clerk middleware
-app.use(clerkMiddleware()); // request.auth will be available
+app.use(express.json());
+app.use(clerkMiddleware()); // req.auth will be available in the request object
 
-// Inngest route - v3 correct usage
-app.use(
-  "/api/inngest",
-  serve({
-    client: inngest,
-    functions,
-    signingKey: ENV.INNGEST_SIGNING_KEY.trim(),
-  })
-);
+app.use("/api/inngest", serve({ client: inngest, functions }));
 
-// Root route
 app.get("/", (req, res) => {
-  res.send("Welcome to Slack Backend");
+  res.send("Hello World! 123");
 });
 
-// Start server & connect to MongoDB
 const startServer = async () => {
   try {
     await connectDB();
-    console.log(`Connected to MongoDB at ${ENV.MONGODB_URI}`);
-    app.listen(ENV.PORT, () => {
-      console.log(`Server running on port ${ENV.PORT}`);
-    });
+    if (ENV.NODE_ENV !== "production") {
+      app.listen(ENV.PORT, () => {
+        console.log("Server started on port:", ENV.PORT);
+      });
+    }
   } catch (error) {
-    console.error("Failed to connect to the database", error);
-    process.exit(1);
+    console.error("Error starting server:", error);
+    process.exit(1); // Exit the process with a failure code
   }
 };
 

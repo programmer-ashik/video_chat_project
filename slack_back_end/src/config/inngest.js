@@ -1,54 +1,40 @@
 import { Inngest } from "inngest";
 import { connectDB } from "./db.js";
-import { User } from "../models/users.model.js";
-import { ENV } from "./env.js"; // ✅ import your ENV loader
 
 // Create a client to send and receive events
-export const inngest = new Inngest({
-  id: "slack-app",
-  eventKey: ENV.INNGEST_EVENT_KEY || "",
-  signingKey: ENV.INNGEST_SIGNING_KEY || "",
-});
-// Sync User Function
+export const inngest = new Inngest({ id: "slack-clone" });
+
 const syncUser = inngest.createFunction(
-  {
-    id: "slack-app-sync-user",
-    name: "Sync User",
-    event: "clerk.user.created",
-  },
-  async ({ event, step }) => {
+  { id: "sync-user" },
+  { event: "clerk/user.created" },
+  async ({ event }) => {
     await connectDB();
+
     const { id, email_addresses, first_name, last_name, image_url } =
       event.data;
+
     const newUser = {
       clerkId: id,
       email: email_addresses[0]?.email_address,
-      name: `${first_name || ""} ${last_name || ""}`.trim(),
+      name: `${first_name || ""} ${last_name || ""}`,
       image: image_url,
     };
-    await User.create(newUser).catch((err) =>
-      step.error(`Error creating user: ${err.message}`)
-    );
-    return newUser;
+
+    await User.create(newUser);
+
+    // TODO: DO MORE THING HERE
   }
 );
 
-// Delete User Function
-const deleteUser = inngest.createFunction(
-  {
-    id: "slack-app-delete-user",
-    name: "Delete User",
-    event: "clerk.user.deleted",
-  },
-  async ({ event, step }) => {
-    await connectDB();
+const deleteUserFromDB = inngest.createFunction(
+  { id: "delete-user-from-db" },
+  { event: "clerk/user.deleted" },
+  async ({ event }) => {
     const { id } = event.data;
-    await User.deleteOne({ clerkId: id }).catch((err) =>
-      step.error(`Error deleting user: ${err.message}`)
-    );
-    return { clerkId: id };
+    await User.deleteOne({ clerkId: id });
+    // todo: DO MORE THING HERE
   }
 );
 
-// Export functions
-export const functions = [syncUser, deleteUser];
+// Create an empty array where we'll export future Inngest functions
+export const functions = [syncUser, deleteUserFromDB];
