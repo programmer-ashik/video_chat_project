@@ -9,7 +9,6 @@ export const inngest = new Inngest({
   eventKey: ENV.INNGEST_EVENT_KEY || "",
   signingKey: ENV.INNGEST_SIGNING_KEY || "",
 });
-console.log(ENV.INNGEST_SIGNING_KEY, "injest.js");
 // Sync User Function
 const syncUser = inngest.createFunction(
   {
