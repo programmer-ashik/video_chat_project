@@ -9,9 +9,35 @@ const app = express();
 
 app.use(express.json());
 app.use(clerkMiddleware()); // req.auth will be available in the request object
-
+// inngest route
 app.use("/api/inngest", serve({ client: inngest, functions }));
 
+app.post("/api/webhooks/clerk", async (req, res) => {
+  try {
+    const event = req.body;
+    console.log("Clerk webhook received:", event.type);
+
+    if (event.type === "user.created") {
+      await inngest.send({
+        name: "clerk/user.created",
+        data: event.data,
+      });
+    }
+
+    if (event.type === "user.deleted") {
+      await inngest.send({
+        name: "clerk/user.deleted",
+        data: event.data,
+      });
+    }
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Webhook error:", err);
+    res.status(500).json({ error: "Webhook failed" });
+  }
+});
+// ✅ Clerk webhook route end
 app.get("/", (req, res) => {
   res.send("Hello World! 123");
 });

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
-const userScheme = new mongoose.Schema(
+
+const userSchema = new mongoose.Schema(
   {
     email: {
       type: String,
@@ -22,4 +23,5 @@ const userScheme = new mongoose.Schema(
   },
   { timestamps: true }
 );
-export const User = mongoose.model("User", userScheme);
+
+export const User = mongoose.model("User", userSchema);

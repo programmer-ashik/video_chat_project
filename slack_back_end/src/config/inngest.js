@@ -1,5 +1,6 @@
 import { Inngest } from "inngest";
 import { connectDB } from "./db.js";
+import { User } from "../models/users.model.js";
 
 // Create a client to send and receive events
 export const inngest = new Inngest({ id: "slack-clone" });
@@ -12,14 +13,21 @@ const syncUser = inngest.createFunction(
 
     const { id, email_addresses, first_name, last_name, image_url } =
       event.data;
-
+    console.log(
+      id,
+      email_addresses,
+      first_name,
+      last_name,
+      image_url,
+      "event.data"
+    );
     const newUser = {
       clerkId: id,
       email: email_addresses[0]?.email_address,
       name: `${first_name || ""} ${last_name || ""}`,
       image: image_url,
     };
-
+    console.log(newUser, "newUser");
     await User.create(newUser);
 
     // TODO: DO MORE THING HERE
